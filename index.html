@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RupeeGo — UI Prototype (Offline Mock)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #061124;
+      --card: #0d203e;
+      --card-2: #122b52;
+      --text: #f8fafc;
+      --muted: #a3b8d6;
+      --accent: #38bdf8;
+      --border: rgba(255, 255, 255, 0.14);
+    }
+    * { box-sizing: border-box; font-family: "Space Grotesk", system-ui, sans-serif; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top, #0f2952 0%, var(--bg) 65%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .app { max-width: 560px; margin: 0 auto; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .brand { font-size: 22px; font-weight: 700; letter-spacing: 0.4px; }
+    .tag {
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #bae6fd;
+    }
+    .stepper { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+    .step {
+      padding: 8px;
+      border-radius: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      text-align: center;
+      color: var(--muted);
+    }
+    .step.active { border-color: var(--accent); color: var(--text); font-weight: 600; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 6px; }
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #071429;
+      color: var(--text);
+    }
+    .upload-box {
+      background: var(--card-2);
+      border: 1px dashed rgba(255, 255, 255, 0.25);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+    .upload-box img {
+      width: 100%;
+      height: 120px;
+      object-fit: cover;
+      border-radius: 8px;
+      margin-top: 8px;
+      display: none;
+    }
+    .btn {
+      width: 100%;
+      padding: 12px 14px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #041021;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 12px;
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .summary-row { display: flex; justify-content: space-between; font-size: 14px; padding: 6px 0; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 8, 20, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .notice { font-size: 12px; color: #fde68a; background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.3); padding: 10px; border-radius: 10px; margin-bottom: 10px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">RupeeGo</div>
+      <div class="tag">DEMO UI ONLY</div>
+    </div>
+
+    <div class="stepper" id="stepper">
+      <div class="step active" data-s="1">1. Details</div>
+      <div class="step" data-s="2">2. Photos</div>
+      <div class="step" data-s="3">3. Bank</div>
+      <div class="step" data-s="4">4. Offer</div>
+    </div>
+
+    <section class="card" id="stage1">
+      <h3>Applicant & ID Fields</h3>
+      <label>Full Name</label>
+      <input id="fullName" placeholder="Demo Applicant" />
+      <div class="grid-2">
+        <div>
+          <label>Mobile Number</label>
+          <input id="phone" placeholder="9876543210" maxlength="10" />
+        </div>
+        <div>
+          <label>Aadhaar Number (Mock Input)</label>
+          <input id="aadhaarNum" placeholder="XXXX XXXX XXXX" maxlength="14" />
+        </div>
+      </div>
+      <button class="btn" type="button" onclick="goStage(2)">Continue to Photos</button>
+    </section>
+
+    <section class="card hidden" id="stage2">
+      <h3>Camera / Photo Capture (Local Preview)</h3>
+      <div class="grid-2">
+        <div class="upload-box">
+          <strong>PAN Card Photo</strong>
+          <input type="file" accept="image/*" capture="environment" data-img="panImg" />
+          <img id="panImg" alt="PAN preview" />
+        </div>
+        <div class="upload-box">
+          <strong>Selfie Photo</strong>
+          <input type="file" accept="image/*" capture="user" data-img="selfieImg" />
+          <img id="selfieImg" alt="Selfie preview" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <button class="btn btn-ghost" type="button" onclick="goStage(1)">Back</button>
+        <button class="btn" type="button" onclick="goStage(3)">Continue to Bank</button>
+      </div>
+    </section>
+
+    <section class="card hidden" id="stage3">
+      <h3>Bank Details (Offline Mock)</h3>
+      <label>Account Number</label>
+      <input id="accNum" placeholder="Sample Account Number" />
+      <label>IFSC Code</label>
+      <input id="ifsc" placeholder="SBIN0000000" maxlength="11" />
+      <div class="grid-2">
+        <button class="btn btn-ghost" type="button" onclick="goStage(2)">Back</button>
+        <button class="btn" type="button" onclick="goStage(4)">View Sample Offer</button>
+      </div>
+    </section>
+
+    <section class="card hidden" id="stage4">
+      <h3>Sample Offer Breakdown</h3>
+      <div class="summary-row"><span>Indicative Limit</span><strong>₹4,000</strong></div>
+      <div class="summary-row"><span>Sample Disbursal</span><strong>₹3,260</strong></div>
+      <div class="summary-row"><span>Sample Repayment</span><strong>₹4,264</strong></div>
+      <button class="btn" type="button" onclick="openAgreementModal()">Loan Agreement (UI Preview)</button>
+      <button class="btn btn-ghost" type="button" onclick="goStage(1)">Reset Mock</button>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="agreementModal">
+    <div class="modal">
+      <div class="notice">
+        Loan Agreement Fee (Non-Refundable) — sample disclosure text; no real payment or checkout is triggered in this offline prototype.
+      </div>
+      <p style="font-size:13px; color:var(--muted); margin-top:0;">
+        Previewing how the agreement modal sits in the layout.
+      </p>
+      <button class="btn" type="button" onclick="closeAgreementModal()">Pay with Razorpay Rs 7 Only (Disabled in Demo)</button>
+      <button class="btn btn-ghost" type="button" onclick="closeAgreementModal()">Close</button>
+    </div>
+  </div>
+
+  <script>
+    function goStage(n) {
+      [1, 2, 3, 4].forEach((i) => {
+        document.getElementById('stage' + i).classList.toggle('hidden', i !== n);
+        document.querySelector(`.step[data-s="${i}"]`).classList.toggle('active', i === n);
+      });
+    }
+    function openAgreementModal() {
+      document.getElementById('agreementModal').classList.add('open');
+    }
+    function closeAgreementModal() {
+      document.getElementById('agreementModal').classList.remove('open');
+    }
+    document.querySelectorAll('input[type="file"][data-img]').forEach((input) => {
+      input.addEventListener('change', () => {
+        const file = input.files?.[0];
+        const img = document.getElementById(input.dataset.img);
+        if (!file || !img) return;
+        img.src = URL.createObjectURL(file);
+        img.style.display = 'block';
+      });
+    });
+  </script>
+</body>
+</html>
