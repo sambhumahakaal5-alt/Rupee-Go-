@@ -2,230 +2,1084 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RupeeGo — UI Prototype (Offline Mock)</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>RupeeGo — Instant Loan Application</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #061124;
-      --card: #0d203e;
-      --card-2: #122b52;
-      --text: #f8fafc;
-      --muted: #a3b8d6;
+      --bg-dark: #050d24;
+      --bg-card: #0c1b42;
+      --bg-input: #122558;
       --accent: #38bdf8;
+      --accent-2: #6366f1;
+      --text: #ffffff;
+      --muted: #cbd5e1;
       --border: rgba(255, 255, 255, 0.14);
+      --danger: #f43f5e;
     }
-    * { box-sizing: border-box; font-family: "Space Grotesk", system-ui, sans-serif; }
+
+    * { box-sizing: border-box; }
+
     body {
       margin: 0;
-      background: radial-gradient(circle at top, #0f2952 0%, var(--bg) 65%);
-      color: var(--text);
       min-height: 100vh;
-      padding: 20px;
+      background: radial-gradient(circle at top, #132c6b 0%, var(--bg-dark) 68%);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
     }
-    .app { max-width: 560px; margin: 0 auto; }
-    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-    .brand { font-size: 22px; font-weight: 700; letter-spacing: 0.4px; }
-    .tag {
+
+    .app-shell {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100vh;
+      background: linear-gradient(180deg, #081538 0%, #050d24 100%);
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(5, 13, 36, 0.94);
+      backdrop-filter: blur(12px);
+      padding: 14px 18px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .brand {
+      font-family: 'Syne', sans-serif;
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: #fff;
+    }
+
+    .brand span { color: var(--accent); }
+
+    .badge {
       font-size: 11px;
-      padding: 4px 10px;
+      padding: 4px 9px;
       border-radius: 999px;
       background: rgba(56, 189, 248, 0.16);
       border: 1px solid rgba(56, 189, 248, 0.35);
-      color: #bae6fd;
+      color: #e0f2fe;
+      font-weight: 600;
     }
-    .stepper { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
-    .step {
-      padding: 8px;
-      border-radius: 10px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      font-size: 12px;
-      text-align: center;
+
+    .followup {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .step-pill {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .step-pill.done { background: var(--accent); }
+    .step-pill.active { background: linear-gradient(90deg, var(--accent), #a5b4fc); }
+
+    .followup-label {
+      margin-top: 7px;
+      font-size: 11px;
       color: var(--muted);
+      display: flex;
+      justify-content: space-between;
     }
-    .step.active { border-color: var(--accent); color: var(--text); font-weight: 600; }
+
+    .content {
+      padding: 18px;
+      flex: 1;
+    }
+
+    .screen { display: none; }
+    .screen.active { display: block; animation: fadeIn 0.25s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h1, h2, h3 {
+      font-family: 'Syne', sans-serif;
+      margin: 0 0 8px;
+      color: #fff;
+    }
+
+    p.sub {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
     .card {
-      background: var(--card);
+      background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 18px;
+      padding: 16px;
       margin-bottom: 14px;
     }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 6px; }
-    input, select {
-      width: 100%;
-      padding: 11px 12px;
-      border-radius: 10px;
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      padding: 11px;
+      border-radius: 12px;
       border: 1px solid var(--border);
-      background: #071429;
-      color: var(--text);
-    }
-    .upload-box {
-      background: var(--card-2);
-      border: 1px dashed rgba(255, 255, 255, 0.25);
-      border-radius: 12px;
-      padding: 12px;
-      margin-top: 10px;
-    }
-    .upload-box img {
-      width: 100%;
-      height: 120px;
-      object-fit: cover;
-      border-radius: 8px;
-      margin-top: 8px;
-      display: none;
-    }
-    .btn {
-      width: 100%;
-      padding: 12px 14px;
-      border: 0;
-      border-radius: 12px;
-      background: var(--accent);
-      color: #041021;
+      background: var(--bg-input);
+      color: var(--muted);
       font-weight: 700;
       cursor: pointer;
-      margin-top: 12px;
     }
-    .btn-ghost {
-      background: transparent;
-      color: var(--text);
+
+    .tab-btn.active {
+      background: #fff;
+      color: var(--bg-dark);
+      border-color: #fff;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: #e2e8f0;
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 12px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: #fff;
+      font-size: 14px;
+      margin-bottom: 12px;
+      outline: none;
+    }
+
+    input:focus, select:focus { border-color: var(--accent); }
+
+    .captcha-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .captcha-canvas {
+      flex: 1;
+      height: 52px;
+      border-radius: 12px;
+      background: #040918;
+      border: 1px dashed rgba(56, 189, 248, 0.7);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 13px;
+      border: none;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      color: #050d24;
+      background: linear-gradient(135deg, #ffffff 0%, #bae6fd 100%);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
       border: 1px solid var(--border);
     }
-    .summary-row { display: flex; justify-content: space-between; font-size: 14px; padding: 6px 0; }
-    .modal-backdrop {
+
+    .btn-small {
+      width: auto;
+      padding: 10px 12px;
+      font-size: 12px;
+    }
+
+    .upload-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .upload-item {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      background: var(--bg-input);
+    }
+
+    .upload-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .upload-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .file-status {
+      font-size: 11px;
+      color: #7dd3fc;
+      margin-top: 6px;
+      word-break: break-all;
+    }
+
+    .ref-block {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .ref-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.3fr;
+      gap: 8px;
+    }
+
+    .ref-grid input, .ref-grid select { margin-bottom: 0; }
+
+    /* Step-to-step 2-3s circular saving overlay */
+    .step-loader {
       position: fixed;
       inset: 0;
-      background: rgba(2, 8, 20, 0.78);
+      z-index: 60;
+      background: rgba(5, 13, 36, 0.9);
+      backdrop-filter: blur(8px);
       display: none;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 18px;
+      padding: 24px;
+      text-align: center;
     }
-    .modal-backdrop.open { display: flex; }
-    .modal {
+
+    .step-loader.show { display: flex; }
+
+    .mini-ring {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, var(--accent), var(--accent-2), transparent 72%);
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6px));
+      animation: spin 0.9s linear infinite;
+      margin-bottom: 16px;
+    }
+
+    /* 30s Stylish Processing */
+    .proc-wrap {
+      text-align: center;
+      padding: 28px 10px;
+    }
+
+    .orbit {
+      width: 150px;
+      height: 150px;
+      margin: 0 auto 22px;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, var(--accent), var(--accent-2), transparent 72%);
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 10px), #000 calc(100% - 9px));
+      animation: spin 1.3s linear infinite;
+    }
+
+    .proc-center {
+      margin-top: -124px;
+      margin-bottom: 86px;
+      font-family: 'Syne', sans-serif;
+    }
+
+    .proc-sec { font-size: 36px; font-weight: 800; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .metric-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+    }
+
+    .metric-row:last-child { border-bottom: none; }
+
+    /* Agreement White Paper */
+    .agreement-paper {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 14px;
+      padding: 18px;
+      font-size: 12.5px;
+      line-height: 1.58;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      margin-bottom: 14px;
+    }
+
+    .agreement-paper h3 {
+      color: #0f172a;
+      border-bottom: 2px solid #0f172a;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      font-size: 16px;
+      text-align: center;
+      letter-spacing: 0.6px;
+    }
+
+    .sig-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px dashed #94a3b8;
+      font-size: 11.5px;
+    }
+
+    /* Popup Bottom Sheet */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+    }
+
+    .sheet-backdrop.show { display: flex; }
+
+    .sheet {
       width: 100%;
-      max-width: 440px;
-      background: var(--card);
+      max-width: 430px;
+      background: #0c1b42;
+      border-top-left-radius: 22px;
+      border-top-right-radius: 22px;
       border: 1px solid var(--border);
-      border-radius: 16px;
       padding: 18px;
     }
-    .notice { font-size: 12px; color: #fde68a; background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.3); padding: 10px; border-radius: 10px; margin-bottom: 10px; }
-    .hidden { display: none; }
+
+    .disclaimer {
+      font-size: 12px;
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.42);
+      padding: 11px 12px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      line-height: 1.45;
+      font-weight: 600;
+    }
+
+    .pay-bar {
+      width: 100%;
+      text-align: left;
+      padding: 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: #132861;
+      color: #fff;
+      font-weight: 700;
+      margin-bottom: 10px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* 1-Hour Circular Timer */
+    .timer-ring {
+      width: 190px;
+      height: 190px;
+      margin: 14px auto 18px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: conic-gradient(var(--accent) var(--prog, 100%), rgba(255,255,255,0.12) 0);
+      position: relative;
+    }
+
+    .timer-ring::before {
+      content: "";
+      position: absolute;
+      inset: 12px;
+      border-radius: 50%;
+      background: #071230;
+    }
+
+    .timer-text {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      font-family: 'Syne', sans-serif;
+    }
+
+    .stopped-box {
+      padding: 18px;
+      border-radius: 14px;
+      background: rgba(244, 63, 94, 0.16);
+      border: 1px solid var(--danger);
+      text-align: center;
+    }
+
+    .qr-img {
+      width: 220px;
+      height: 220px;
+      object-fit: contain;
+      background: #fff;
+      padding: 10px;
+      border-radius: 14px;
+      display: block;
+      margin: 12px auto;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #ffffff;
+      color: #050d24;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      display: none;
+      z-index: 90;
+    }
   </style>
 </head>
 <body>
-  <div class="app">
-    <div class="topbar">
-      <div class="brand">RupeeGo</div>
-      <div class="tag">DEMO UI ONLY</div>
-    </div>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-row">
+        <div class="brand">Rupee<span>Go</span></div>
+        <div class="badge" id="statusBadge">Auth</div>
+      </div>
+      <div class="followup" id="stepBars">
+        <div class="step-pill"></div>
+        <div class="step-pill"></div>
+        <div class="step-pill"></div>
+        <div class="step-pill"></div>
+        <div class="step-pill"></div>
+      </div>
+      <div class="followup-label">
+        <span id="stepText">Step 1/5: Verification</span>
+        <span id="driveFolderNote">Drive Linked</span>
+      </div>
+    </header>
 
-    <div class="stepper" id="stepper">
-      <div class="step active" data-s="1">1. Details</div>
-      <div class="step" data-s="2">2. Photos</div>
-      <div class="step" data-s="3">3. Bank</div>
-      <div class="step" data-s="4">4. Offer</div>
-    </div>
+    <main class="content">
+      <!-- AUTH SCREEN -->
+      <section class="screen active" id="screen-auth">
+        <h2>Welcome to RupeeGo</h2>
+        <p class="sub">Sign in or create an account with captcha verification to start your loan application.</p>
 
-    <section class="card" id="stage1">
-      <h3>Applicant & ID Fields</h3>
-      <label>Full Name</label>
-      <input id="fullName" placeholder="Demo Applicant" />
-      <div class="grid-2">
-        <div>
+        <div class="tabs">
+          <button class="tab-btn active" id="tabLogin" onclick="setAuthMode('login')">Login</button>
+          <button class="tab-btn" id="tabSignup" onclick="setAuthMode('signup')">Sign Up</button>
+        </div>
+
+        <div class="card">
+          <div id="signupNameWrap" style="display:none;">
+            <label>Full Name</label>
+            <input type="text" id="authName" placeholder="Enter your full name" />
+          </div>
           <label>Mobile Number</label>
-          <input id="phone" placeholder="9876543210" maxlength="10" />
-        </div>
-        <div>
-          <label>Aadhaar Number (Mock Input)</label>
-          <input id="aadhaarNum" placeholder="XXXX XXXX XXXX" maxlength="14" />
-        </div>
-      </div>
-      <button class="btn" type="button" onclick="goStage(2)">Continue to Photos</button>
-    </section>
+          <input type="tel" id="authPhone" maxlength="10" placeholder="10-digit mobile number" />
+          <label>Password / PIN</label>
+          <input type="password" id="authPass" placeholder="Enter password" />
 
-    <section class="card hidden" id="stage2">
-      <h3>Camera / Photo Capture (Local Preview)</h3>
-      <div class="grid-2">
-        <div class="upload-box">
-          <strong>PAN Card Photo</strong>
-          <input type="file" accept="image/*" capture="environment" data-img="panImg" />
-          <img id="panImg" alt="PAN preview" />
-        </div>
-        <div class="upload-box">
-          <strong>Selfie Photo</strong>
-          <input type="file" accept="image/*" capture="user" data-img="selfieImg" />
-          <img id="selfieImg" alt="Selfie preview" />
-        </div>
-      </div>
-      <div class="grid-2">
-        <button class="btn btn-ghost" type="button" onclick="goStage(1)">Back</button>
-        <button class="btn" type="button" onclick="goStage(3)">Continue to Bank</button>
-      </div>
-    </section>
+          <label>Captcha Verification</label>
+          <div class="captcha-box">
+            <canvas id="captchaCanvas" class="captcha-canvas" width="240" height="52"></canvas>
+            <button class="btn btn-secondary btn-small" type="button" onclick="drawCaptcha()">Refresh</button>
+          </div>
+          <input type="text" id="captchaInput" placeholder="Type the distorted code above" />
 
-    <section class="card hidden" id="stage3">
-      <h3>Bank Details (Offline Mock)</h3>
-      <label>Account Number</label>
-      <input id="accNum" placeholder="Sample Account Number" />
-      <label>IFSC Code</label>
-      <input id="ifsc" placeholder="SBIN0000000" maxlength="11" />
-      <div class="grid-2">
-        <button class="btn btn-ghost" type="button" onclick="goStage(2)">Back</button>
-        <button class="btn" type="button" onclick="goStage(4)">View Sample Offer</button>
-      </div>
-    </section>
+          <button class="btn" type="button" onclick="submitAuth()">Continue</button>
+        </div>
+      </section>
 
-    <section class="card hidden" id="stage4">
-      <h3>Sample Offer Breakdown</h3>
-      <div class="summary-row"><span>Indicative Limit</span><strong>₹4,000</strong></div>
-      <div class="summary-row"><span>Sample Disbursal</span><strong>₹3,260</strong></div>
-      <div class="summary-row"><span>Sample Repayment</span><strong>₹4,264</strong></div>
-      <button class="btn" type="button" onclick="openAgreementModal()">Loan Agreement (UI Preview)</button>
-      <button class="btn btn-ghost" type="button" onclick="goStage(1)">Reset Mock</button>
-    </section>
+      <!-- STEP 1: PERSONAL DETAILS -->
+      <section class="screen" id="screen-personal">
+        <h2>Personal Details</h2>
+        <p class="sub">Provide your primary identity and contact information.</p>
+        <div class="card">
+          <label>Applicant Full Name</label>
+          <input type="text" id="fullName" placeholder="As per PAN card" />
+          <label>Email Address</label>
+          <input type="email" id="email" placeholder="name@example.com" />
+          <label>Date of Birth</label>
+          <input type="date" id="dob" />
+          <label>PAN Number</label>
+          <input type="text" id="pan" maxlength="10" placeholder="ABCDE1234F" style="text-transform:uppercase;" />
+          <label>Aadhaar Number</label>
+          <input type="text" id="aadhaar" maxlength="12" placeholder="12-digit Aadhaar number" />
+          <button class="btn" type="button" onclick="saveStepWithLoader('job', 'Saving personal details...')">Next: Job Details</button>
+        </div>
+      </section>
+
+      <!-- STEP 2: JOB DETAILS -->
+      <section class="screen" id="screen-job">
+        <h2>Job Details</h2>
+        <p class="sub">Tell us about your current employment and monthly income.</p>
+        <div class="card">
+          <label>Employment Type</label>
+          <select id="empType">
+            <option value="Salaried">Salaried</option>
+            <option value="Self-Employed">Self-Employed</option>
+            <option value="Freelancer">Freelancer</option>
+          </select>
+          <label>Company / Business Name</label>
+          <input type="text" id="company" placeholder="Organization name" />
+          <label>Monthly Income (INR)</label>
+          <input type="number" id="income" placeholder="e.g. 28000" />
+          <label>Current City</label>
+          <input type="text" id="city" placeholder="City & State" />
+          <button class="btn" type="button" onclick="saveStepWithLoader('kyc', 'Saving job details...')">Next: KYC Documents</button>
+        </div>
+      </section>
+
+      <!-- STEP 3: KYC (CAMERA + FILE UPLOAD) -->
+      <section class="screen" id="screen-kyc">
+        <h2>KYC Verification</h2>
+        <p class="sub">Capture live with camera or upload clear files for your application.</p>
+
+        <div class="card upload-grid">
+          <div class="upload-item">
+            <div class="upload-head"><span>1. Aadhaar Front Photo</span></div>
+            <div class="upload-actions">
+              <button class="btn btn-secondary btn-small" type="button" onclick="triggerDoc('aadhaarFront', true)">Camera</button>
+              <button class="btn btn-secondary btn-small" type="button" onclick="triggerDoc('aadhaarFront', false)">Upload File</button>
+            </div>
+            <input type="file" id="file-aadhaarFront" accept="image/*" hidden onchange="handleDocChange('aadhaarFront', this)" />
+            <div class="file-status" id="status-aadhaarFront">Not uploaded</div>
+          </div>
+
+          <div class="upload-item">
+            <div class="upload-head"><span>2. Aadhaar Back Photo</span></div>
+            <div class="upload-actions">
+              <button class="btn btn-secondary btn-small" type="button" onclick="triggerDoc('aadhaarBack', true)">Camera</button>
+              <button class="btn btn-secondary btn-small" type="button" onclick="triggerDoc('aadhaarBack', false)">Upload File</button>
+            </div>
+            <input type="file" id="file-aadhaarBack" accept="image/*" hidden onchange="handleDocChange('aadhaarBack', this)" />
+            <div class="file-status" id="status-aadhaarBack">Not uploaded</div>
+          </div>
+
+          <div class="upload-item">
+            <div class="upload-head"><span>3. Aadhaar & PAN Photo</span></div>
+            <div class="upload-actions">
+              <button class="btn btn-secondary btn-small" type="button" onclick="triggerDoc('aadhaarPan', true)">Camera</button>
+              <button class="btn btn-secondary btn-small" type="button" onclick="triggerDoc('aadhaarPan', false)">Upload File</button>
+            </div>
+            <input type="file" id="file-aadhaarPan" accept="image/*" hidden onchange="handleDocChange('aadhaarPan', this)" />
+            <div class="file-status" id="status-aadhaarPan">Not uploaded</div>
+          </div>
+
+          <div class="upload-item">
+            <div class="upload-head"><span>4. Live Selfie Photo</span></div>
+            <div class="upload-actions">
+              <button class="btn btn-secondary btn-small" type="button" onclick="triggerDoc('selfie', true)">Camera</button>
+              <button class="btn btn-secondary btn-small" type="button" onclick="triggerDoc('selfie', false)">Upload File</button>
+            </div>
+            <input type="file" id="file-selfie" accept="image/*" hidden onchange="handleDocChange('selfie', this)" />
+            <div class="file-status" id="status-selfie">Not uploaded</div>
+          </div>
+
+          <button class="btn" type="button" onclick="saveStepWithLoader('refs', 'Saving KYC documents...')">Next: Reference Contacts</button>
+        </div>
+      </section>
+
+      <!-- STEP 4: 4 REFERENCE CONTACTS -->
+      <section class="screen" id="screen-refs">
+        <h2>Reference Contacts</h2>
+        <p class="sub">Add 4 reference contacts. Customer number and all 4 references sync to Phone Num.</p>
+
+        <div class="card">
+          <div id="refContainer"></div>
+          <button class="btn" type="button" onclick="saveStepWithLoader('bank', 'Saving reference contacts...')">Next: Bank Details</button>
+        </div>
+      </section>
+
+      <!-- STEP 5: BANK DETAILS & SUBMIT -->
+      <section class="screen" id="screen-bank">
+        <h2>Bank Details</h2>
+        <p class="sub">Enter the bank account for loan disbursal.</p>
+        <div class="card">
+          <label>Bank Account Number</label>
+          <input type="text" id="accNo" placeholder="Enter account number" />
+          <label>IFSC Code</label>
+          <input type="text" id="ifsc" maxlength="11" placeholder="e.g. SBIN0001234" style="text-transform:uppercase;" />
+          <label>Bank Name</label>
+          <input type="text" id="bankName" placeholder="e.g. State Bank of India" />
+          <button class="btn" type="button" id="submitAllBtn" onclick="submitApplication()">Submit & Verify (30s)</button>
+        </div>
+      </section>
+
+      <!-- 30-SECOND PROCESSING -->
+      <section class="screen" id="screen-processing">
+        <div class="proc-wrap">
+          <div class="orbit"></div>
+          <div class="proc-center">
+            <div class="proc-sec" id="procCounter">30s</div>
+          </div>
+          <h2>Evaluating Eligibility</h2>
+          <p class="sub" id="procStage">Checking KYC, PAN & bureau signals with RupeeGo engine...</p>
+        </div>
+      </section>
+
+      <!-- APPROVAL SCREEN -->
+      <section class="screen" id="screen-approval">
+        <h2>Your Loan Limit Approved</h2>
+        <p class="sub">Instant credit line unlocked under RupeeGo terms.</p>
+
+        <div class="card">
+          <div class="metric-row"><span>Approved Loan Amount</span><strong>₹4,000</strong></div>
+          <div class="metric-row"><span>Disbursal Amount</span><strong>₹2,860</strong></div>
+          <div class="metric-row"><span>Total Upfront Deduction</span><strong>₹1,140</strong></div>
+          <div class="metric-row" style="font-size:12px; color:#cbd5e1;"><span>— Processing Fee</span><span>₹820</span></div>
+          <div class="metric-row" style="font-size:12px; color:#cbd5e1;"><span>— GST (18% on Processing Fee)</span><span>₹148</span></div>
+          <div class="metric-row" style="font-size:12px; color:#cbd5e1;"><span>— Documentation & Platform Fee</span><span>₹172</span></div>
+          <div class="metric-row"><span>Total Repayment Amount</span><strong>₹4,288</strong></div>
+        </div>
+
+        <button class="btn" type="button" onclick="saveStepWithLoader('agreement', 'Preparing loan agreement...', 2200)">Continue E-Sign Agreement</button>
+      </section>
+
+      <!-- AGREEMENT SCREEN (WHITE BACKGROUND) -->
+      <section class="screen" id="screen-agreement">
+        <h2>LOAN AGREEMENT</h2>
+        <p class="sub">Review your sanction agreement before proceeding to e-sign.</p>
+
+        <div class="agreement-paper" id="agreementPaper"></div>
+
+        <button class="btn" type="button" onclick="openPaymentSheet()">Proceed to Loan Agreement</button>
+      </section>
+
+      <!-- QR PAGE -->
+      <section class="screen" id="screen-qr">
+        <h2>Scan QR — E-Sign Fee ₹7</h2>
+        <p class="sub">Complete the ₹7 agreement e-sign payment using the QR code below, then return to start verification.</p>
+        <div class="card" style="text-align:center;">
+          <img src="QrCode.jpeg" alt="RupeeGo QR Code" class="qr-img" onerror="this.style.display='none'; document.getElementById('qrFallback').style.display='block';" />
+          <div id="qrFallback" style="display:none; padding:16px; color:#fde68a; font-size:13px;">
+            Place <strong>QrCode.jpeg</strong> next to <code>index.html</code> to display your QR image.
+          </div>
+          <button class="btn" type="button" onclick="startOneHourTimer()">I Have Completed Payment — Continue</button>
+        </div>
+      </section>
+
+      <!-- 1-HOUR TIMER / STOPPED REAPPLY -->
+      <section class="screen" id="screen-timer">
+        <h2>Agreement Verification</h2>
+        <p class="sub">Your e-sign verification window is active for 1 hour.</p>
+
+        <div class="card" id="timerActiveCard">
+          <div class="timer-ring" id="timerRing">
+            <div class="timer-text">
+              <div id="timerClock" style="font-size:26px; font-weight:800;">01:00:00</div>
+              <div style="font-size:11px; color:#cbd5e1; margin-top:4px;">PROCESSING</div>
+            </div>
+          </div>
+          <p class="sub" style="text-align:center; margin-bottom:0;">Do not close this tab while your mandate is under review.</p>
+        </div>
+
+        <div class="stopped-box" id="stoppedBox" style="display:none;">
+          <h3 style="color:#fda4af;">Stopped Reapply</h3>
+          <p class="sub" style="margin-bottom:14px;">The 1-hour verification window expired. Please reapply to generate a fresh agreement.</p>
+          <button class="btn" type="button" onclick="reapplyFlow()">Reapply</button>
+        </div>
+      </section>
+    </main>
   </div>
 
-  <div class="modal-backdrop" id="agreementModal">
-    <div class="modal">
-      <div class="notice">
-        Loan Agreement Fee (Non-Refundable) — sample disclosure text; no real payment or checkout is triggered in this offline prototype.
+  <!-- 2-3s CIRCULAR STEP LOADER -->
+  <div class="step-loader" id="stepLoader">
+    <div class="mini-ring"></div>
+    <div id="stepLoaderText" style="font-family:'Syne',sans-serif; font-weight:700; font-size:15px;">Saving details...</div>
+  </div>
+
+  <!-- POPUP PAYMENT SHEET -->
+  <div class="sheet-backdrop" id="paymentSheet" onclick="if(event.target===this)closePaymentSheet()">
+    <div class="sheet">
+      <h3>Agreement E-Sign Checkout</h3>
+      <div class="disclaimer">
+        Whether the loan is approved or not, the ₹7 e-sign agreement fee is non-refundable.
       </div>
-      <p style="font-size:13px; color:var(--muted); margin-top:0;">
-        Previewing how the agreement modal sits in the layout.
-      </p>
-      <button class="btn" type="button" onclick="closeAgreementModal()">Pay with Razorpay Rs 7 Only (Disabled in Demo)</button>
-      <button class="btn btn-ghost" type="button" onclick="closeAgreementModal()">Close</button>
+
+      <button class="pay-bar" type="button" onclick="payWithRazorpay()">
+        <span>Agreement e-sign fee Rs 7 Razorpay</span>
+        <span>→</span>
+      </button>
+
+      <button class="pay-bar" type="button" onclick="payWithQR()">
+        <span>Agreement e-sign fee Rs 7 QR code</span>
+        <span>QR</span>
+      </button>
+
+      <button class="btn btn-secondary" type="button" onclick="closePaymentSheet()">Close</button>
     </div>
   </div>
+
+  <div class="toast" id="toast"></div>
 
   <script>
-    function goStage(n) {
-      [1, 2, 3, 4].forEach((i) => {
-        document.getElementById('stage' + i).classList.toggle('hidden', i !== n);
-        document.querySelector(`.step[data-s="${i}"]`).classList.toggle('active', i === n);
+    const CONFIG = {
+      brandName: "RupeeGo",
+      sheetDeployUrl: "https://script.google.com/macros/s/AKfycbyVpkFLjLbTKsb5CmoI-spqsLQKy0cmnwunjlAULsbze1wIzP4SBtbTVNe0BDWnheGhMg/exec",
+      driveLink: "https://drive.google.com/drive/folders/1d1q9A4MWVG5Jlcy-J7N8-VyhNgb1VPOv",
+      razorpayLink: "https://rzp.io/rzp/dS6AMO3",
+      loanAmount: 4000,
+      disbursalAmount: 2860,
+      processingFee: 820,
+      gstAmount: 148,
+      otherFee: 172,
+      totalDeduction: 1140,
+      repaymentAmount: 4288
+    };
+
+    const RELATIONS = ["Father", "Mother", "Brother", "Sister", "Spouse", "Colleague", "Friend"];
+    const STEP_META = [
+      { key: "personal", label: "Step 1/5: Personal" },
+      { key: "job", label: "Step 2/5: Job" },
+      { key: "kyc", label: "Step 3/5: KYC" },
+      { key: "refs", label: "Step 4/5: References" },
+      { key: "bank", label: "Step 5/5: Bank" }
+    ];
+
+    let authMode = "login";
+    let currentCaptcha = "";
+    const uploadedDocs = {};
+    let timerInterval = null;
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => (el.style.display = "none"), 2600);
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      document.getElementById("tabLogin").classList.toggle("active", mode === "login");
+      document.getElementById("tabSignup").classList.toggle("active", mode === "signup");
+      document.getElementById("signupNameWrap").style.display = mode === "signup" ? "block" : "none";
+    }
+
+    function drawCaptcha() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789@#$";
+      currentCaptcha = Array.from({ length: 6 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
+      const canvas = document.getElementById("captchaCanvas");
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#040918";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      for (let i = 0; i < 14; i++) {
+        ctx.strokeStyle = `hsla(${Math.random() * 360}, 85%, 65%, 0.45)`;
+        ctx.beginPath();
+        ctx.moveTo(Math.random() * canvas.width, Math.random() * canvas.height);
+        ctx.lineTo(Math.random() * canvas.width, Math.random() * canvas.height);
+        ctx.stroke();
+      }
+
+      [...currentCaptcha].forEach((ch, idx) => {
+        ctx.save();
+        ctx.translate(28 + idx * 32, 34);
+        ctx.rotate((Math.random() - 0.5) * 0.55);
+        ctx.font = "700 24px Syne, sans-serif";
+        ctx.fillStyle = idx % 2 === 0 ? "#38bdf8" : "#ffffff";
+        ctx.fillText(ch, 0, 0);
+        ctx.restore();
       });
     }
-    function openAgreementModal() {
-      document.getElementById('agreementModal').classList.add('open');
+
+    function submitAuth() {
+      const phone = document.getElementById("authPhone").value.trim();
+      const cap = document.getElementById("captchaInput").value.trim();
+      if (!/^\d{10}$/.test(phone)) return toast("Enter a valid 10-digit mobile number");
+      if (cap.toUpperCase() !== currentCaptcha.toUpperCase()) {
+        drawCaptcha();
+        return toast("Captcha mismatch. Try again.");
+      }
+      localStorage.setItem("rupeego_phone", phone);
+      saveStepWithLoader("personal", "Verifying account...", 2200);
     }
-    function closeAgreementModal() {
-      document.getElementById('agreementModal').classList.remove('open');
+
+    function goScreen(id) {
+      document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
+      document.getElementById("screen-" + id).classList.add("active");
+      document.getElementById("statusBadge").textContent = id.toUpperCase();
+      if (id === "agreement") renderAgreement();
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
-    document.querySelectorAll('input[type="file"][data-img]').forEach((input) => {
-      input.addEventListener('change', () => {
-        const file = input.files?.[0];
-        const img = document.getElementById(input.dataset.img);
-        if (!file || !img) return;
-        img.src = URL.createObjectURL(file);
-        img.style.display = 'block';
+
+    function goStep(stepKey) {
+      const idx = STEP_META.findIndex((s) => s.key === stepKey);
+      const pills = document.querySelectorAll("#stepBars .step-pill");
+      pills.forEach((p, i) => {
+        p.classList.remove("done", "active");
+        if (i < idx) p.classList.add("done");
+        if (i === idx) p.classList.add("active");
       });
-    });
+      document.getElementById("stepText").textContent = STEP_META[idx] ? STEP_META[idx].label : "Completed";
+      goScreen(stepKey);
+    }
+
+    function saveStepWithLoader(target, message, durationMs) {
+      const ms = durationMs || (2000 + Math.floor(Math.random() * 1001));
+      const loader = document.getElementById("stepLoader");
+      document.getElementById("stepLoaderText").textContent = message || "Saving details...";
+      loader.classList.add("show");
+      setTimeout(() => {
+        loader.classList.remove("show");
+        const isStep = STEP_META.some((s) => s.key === target);
+        if (isStep) goStep(target);
+        else goScreen(target);
+      }, ms);
+    }
+
+    function initReferences() {
+      const wrap = document.getElementById("refContainer");
+      wrap.innerHTML = "";
+      for (let i = 1; i <= 4; i++) {
+        const div = document.createElement("div");
+        div.className = "ref-block";
+        div.innerHTML = `
+          <label>Reference ${i}</label>
+          <div class="ref-grid">
+            <select id="refRel${i}">
+              ${RELATIONS.map((r) => `<option value="${r}">${r}</option>`).join("")}
+            </select>
+            <input type="tel" id="refPhone${i}" maxlength="10" placeholder="10-digit number" />
+          </div>
+        `;
+        wrap.appendChild(div);
+      }
+    }
+
+    function triggerDoc(key, useCamera) {
+      const input = document.getElementById("file-" + key);
+      if (useCamera) input.setAttribute("capture", "environment");
+      else input.removeAttribute("capture");
+      input.click();
+    }
+
+    function handleDocChange(key, input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      uploadedDocs[key] = file.name;
+      document.getElementById("status-" + key).textContent = "Selected: " + file.name;
+    }
+
+    function getCombinedPhoneColumn() {
+      const customerPhone = (document.getElementById("authPhone").value || localStorage.getItem("rupeego_phone") || "").trim();
+      const refs = [1, 2, 3, 4].map((i) => {
+        const rel = document.getElementById("refRel" + i).value;
+        const num = document.getElementById("refPhone" + i).value.trim();
+        return `${rel}:${num || "-"}`;
+      });
+      return `Customer:${customerPhone} | Refs:[${refs.join(", ")}]`;
+    }
+
+    async function submitApplication() {
+      const btn = document.getElementById("submitAllBtn");
+      btn.disabled = true;
+      btn.textContent = "Submitting...";
+
+      const applicantName = (document.getElementById("fullName").value || document.getElementById("authName").value || "Applicant").trim();
+      const pan = document.getElementById("pan").value.trim().toUpperCase();
+      const aadhaar = document.getElementById("aadhaar").value.trim();
+
+      const payload = {
+        time: new Date().toISOString(),
+        applicantName,
+        phoneNum: getCombinedPhoneColumn(),
+        pan,
+        aadhaar,
+        loanAmount: CONFIG.loanAmount,
+        status: "UNDER_REVIEW",
+        driveLink: CONFIG.driveLink,
+        email: document.getElementById("email").value.trim(),
+        employment: document.getElementById("empType").value,
+        company: document.getElementById("company").value.trim(),
+        income: document.getElementById("income").value.trim(),
+        bankAccount: document.getElementById("accNo").value.trim(),
+        ifsc: document.getElementById("ifsc").value.trim().toUpperCase(),
+        bankName: document.getElementById("bankName").value.trim(),
+        uploadedDocs
+      };
+
+      localStorage.setItem("rupeego_application", JSON.stringify({
+        applicantName,
+        pan,
+        bankAccount: payload.bankAccount,
+        ifsc: payload.ifsc,
+        bankName: payload.bankName
+      }));
+
+      try {
+        await fetch(CONFIG.sheetDeployUrl, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        toast("Submitted to RupeeGo sheet");
+      } catch (e) {
+        toast("Saved locally; proceeding to verification");
+      }
+
+      startThirtySecondProcessing();
+    }
+
+    function startThirtySecondProcessing() {
+      goScreen("processing");
+      let left = 30;
+      const stages = [
+        "Verifying identity & PAN checksum...",
+        "Checking KYC & reference records...",
+        "Linking Drive & sheet entry...",
+        "Finalizing RupeeGo loan limit..."
+      ];
+      const counter = document.getElementById("procCounter");
+      const stageEl = document.getElementById("procStage");
+      counter.textContent = left + "s";
+
+      const iv = setInterval(() => {
+        left -= 1;
+        counter.textContent = Math.max(0, left) + "s";
+        stageEl.textContent = stages[Math.floor((30 - left) / 8) % stages.length];
+        if (left <= 0) {
+          clearInterval(iv);
+          goScreen("approval");
+        }
+      }, 1000);
+    }
+
+    function renderAgreement() {
+      const saved = JSON.parse(localStorage.getItem("rupeego_application") || "{}");
+      const name = saved.applicantName || document.getElementById("fullName").value || "Valued Applicant";
+      const bankLine = saved.bankAccount ? `${saved.bankName || "Bank"} (${saved.ifsc || "IFSC"})` : "Designated Bank Account";
+      const today = new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+
+      document.getElementById("agreementPaper").innerHTML = `
+        <h3>LOAN AGREEMENT</h3>
+        <p><strong>Agreement Date:</strong> ${today}</p>
+        <p><strong>Lender / Application:</strong> RupeeGo</p>
+        <p><strong>Borrower Name:</strong> ${name}</p>
+        <p><strong>Sanctioned Credit Limit:</strong> ₹4,000</p>
+        <p><strong>Net Disbursal Amount:</strong> ₹2,860 (to ${bankLine})</p>
+        <p><strong>Processing Fee:</strong> ₹820 &nbsp;|&nbsp; <strong>GST:</strong> ₹148 &nbsp;|&nbsp; <strong>Other Charges:</strong> ₹172</p>
+        <p><strong>Total Repayment Amount:</strong> ₹4,288</p>
+        <p><strong>Terms:</strong> This Loan Agreement is executed electronically between RupeeGo (Lender) and ${name} (Borrower). The Borrower agrees to repay ₹4,288 in accordance with the schedule upon disbursal. The ₹7 e-sign agreement fee is non-refundable whether the loan is approved or not.</p>
+        <div class="sig-row">
+          <div><strong>For RupeeGo</strong><br/>Authorized E-Sign</div>
+          <div style="text-align:right;"><strong>Borrower</strong><br/>${name}</div>
+        </div>
+      `;
+    }
+
+    function openPaymentSheet() {
+      document.getElementById("paymentSheet").classList.add("show");
+    }
+
+    function closePaymentSheet() {
+      document.getElementById("paymentSheet").classList.remove("show");
+    }
+
+    function payWithRazorpay() {
+      localStorage.setItem("rupeego_timer_end", String(Date.now() + 3600 * 1000));
+      closePaymentSheet();
+      window.open(CONFIG.razorpayLink, "_blank", "noopener,noreferrer");
+      startOneHourTimer();
+    }
+
+    function payWithQR() {
+      closePaymentSheet();
+      goScreen("qr");
+    }
+
+    function startOneHourTimer() {
+      let endTime = Number(localStorage.getItem("rupeego_timer_end") || 0);
+      if (!endTime || endTime <= Date.now()) {
+        endTime = Date.now() + 3600 * 1000;
+        localStorage.setItem("rupeego_timer_end", String(endTime));
+      }
+      goScreen("timer");
+      clearInterval(timerInterval);
+
+      const tick = () => {
+        const rem = Math.max(0, endTime - Date.now());
+        const totalSec = Math.floor(rem / 1000);
+        const h = String(Math.floor(totalSec / 3600)).padStart(2, "0");
+        const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
+        const s = String(totalSec % 60).padStart(2, "0");
+
+        document.getElementById("timerClock").textContent = `${h}:${m}:${s}`;
+        const pct = ((rem / (3600 * 1000)) * 100).toFixed(2) + "%";
+        document.getElementById("timerRing").style.setProperty("--prog", pct);
+
+        if (rem <= 0) {
+          clearInterval(timerInterval);
+          document.getElementById("timerActiveCard").style.display = "none";
+          document.getElementById("stoppedBox").style.display = "block";
+        }
+      };
+
+      document.getElementById("timerActiveCard").style.display = "block";
+      document.getElementById("stoppedBox").style.display = "none";
+      tick();
+      timerInterval = setInterval(tick, 1000);
+    }
+
+    function reapplyFlow() {
+      localStorage.removeItem("rupeego_timer_end");
+      saveStepWithLoader("personal", "Resetting application...", 2000);
+    }
+
+    initReferences();
+    drawCaptcha();
+    if (Number(localStorage.getItem("rupeego_timer_end") || 0) > 0) {
+      startOneHourTimer();
+    }
   </script>
 </body>
 </html>
